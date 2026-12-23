@@ -1,9 +1,6 @@
 
---[[
-    DARKWEN V4 - ULTIMATE EDITION
-    Premium Roblox UI
-    Cyan / Purple Neon
-]]
+-- DARKWEN V4 RED EDITION
+-- Premium UI / No Key System
 
 if not game:IsLoaded() then
     game.Loaded:Wait()
@@ -16,112 +13,202 @@ local UserInputService = game:GetService("UserInputService")
 local Player = Players.LocalPlayer
 local PlayerGui = Player:WaitForChild("PlayerGui")
 
-local Old = PlayerGui:FindFirstChild("DarkwenV4")
+local Old = PlayerGui:FindFirstChild("DARKWEN_V4")
 if Old then Old:Destroy() end
 
-local Theme = {
-    Background = Color3.fromRGB(10, 11, 18),
-    Panel = Color3.fromRGB(18, 20, 31),
-    Button = Color3.fromRGB(27, 29, 44),
-    Cyan = Color3.fromRGB(0, 235, 255),
-    Purple = Color3.fromRGB(150, 75, 255),
-    White = Color3.fromRGB(240, 245, 255),
-    Gray = Color3.fromRGB(145, 150, 170),
-    Green = Color3.fromRGB(60, 230, 150)
+local C = {
+    BG = Color3.fromRGB(8, 8, 12),
+    Panel = Color3.fromRGB(17, 17, 23),
+    Card = Color3.fromRGB(25, 25, 34),
+    Red = Color3.fromRGB(255, 35, 65),
+    White = Color3.fromRGB(245, 245, 250),
+    Gray = Color3.fromRGB(145, 145, 160),
+    Green = Color3.fromRGB(45, 220, 130)
 }
 
-local function Create(class, properties, parent)
-    local object = Instance.new(class)
-    for property, value in pairs(properties) do
-        object[property] = value
+local function New(class, props, parent)
+    local obj = Instance.new(class)
+    for k,v in pairs(props) do
+        obj[k] = v
     end
-    object.Parent = parent
-    return object
+    obj.Parent = parent
+    return obj
 end
 
-local function Corner(parent, radius)
-    Create("UICorner", {
-        CornerRadius = UDim.new(0, radius or 8)
-    }, parent)
+local function Round(obj, radius)
+    New("UICorner", {
+        CornerRadius = UDim.new(0, radius)
+    }, obj)
 end
 
-local function Stroke(parent, color)
-    Create("UIStroke", {
-        Color = color or Theme.Cyan,
-        Thickness = 1,
-        Transparency = 0.25
-    }, parent)
+local function Tween(obj, props, duration)
+    local t = TweenService:Create(
+        obj,
+        TweenInfo.new(duration or 0.3, Enum.EasingStyle.Quart),
+        props
+    )
+    t:Play()
+    return t
 end
 
-local function Animate(object, properties)
-    TweenService:Create(
-        object,
-        TweenInfo.new(0.2, Enum.EasingStyle.Quart),
-        properties
-    ):Play()
-end
-
-local Screen = Create("ScreenGui", {
-    Name = "DarkwenV4",
+local Screen = New("ScreenGui", {
+    Name = "DARKWEN_V4",
     ResetOnSpawn = false,
+    IgnoreGuiInset = true,
     ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 }, PlayerGui)
 
-local Main = Create("Frame", {
-    Name = "Main",
-    Size = UDim2.new(0, 650, 0, 420),
-    Position = UDim2.new(0.5, -325, 0.5, -210),
-    BackgroundColor3 = Theme.Background,
+-- LOADING SCREEN
+
+local Loading = New("Frame", {
+    Size = UDim2.fromScale(1,1),
+    BackgroundColor3 = C.BG,
     BorderSizePixel = 0
 }, Screen)
 
-Corner(Main, 14)
-Stroke(Main, Theme.Cyan)
+local Logo = New("TextLabel", {
+    Size = UDim2.new(1,0,0,60),
+    Position = UDim2.new(0,0,0.35,0),
+    BackgroundTransparency = 1,
+    Text = "DARKWEN",
+    TextColor3 = C.Red,
+    Font = Enum.Font.GothamBlack,
+    TextSize = 38
+}, Loading)
 
-local Scale = Create("UIScale", {
-    Scale = 1
-}, Main)
+local Version = New("TextLabel", {
+    Size = UDim2.new(1,0,0,25),
+    Position = UDim2.new(0,0,0.45,0),
+    BackgroundTransparency = 1,
+    Text = "ULTIMATE RED EDITION",
+    TextColor3 = C.Gray,
+    Font = Enum.Font.GothamBold,
+    TextSize = 12
+}, Loading)
 
-local function UpdateScale()
-    local camera = workspace.CurrentCamera
-    if camera then
-        local width = camera.ViewportSize.X
-        Scale.Scale = math.clamp(width / 750, 0.55, 1)
-    end
+local LoadText = New("TextLabel", {
+    Size = UDim2.new(1,0,0,25),
+    Position = UDim2.new(0,0,0.53,0),
+    BackgroundTransparency = 1,
+    Text = "Initializing...",
+    TextColor3 = C.White,
+    Font = Enum.Font.Gotham,
+    TextSize = 13
+}, Loading)
+
+local BarBG = New("Frame", {
+    Size = UDim2.new(0,260,0,6),
+    Position = UDim2.new(0.5,-130,0.61,0),
+    BackgroundColor3 = C.Card,
+    BorderSizePixel = 0
+}, Loading)
+Round(BarBG, 10)
+
+local Bar = New("Frame", {
+    Size = UDim2.new(0,0,1,0),
+    BackgroundColor3 = C.Red,
+    BorderSizePixel = 0
+}, BarBG)
+Round(Bar, 10)
+
+local Percent = New("TextLabel", {
+    Size = UDim2.new(1,0,0,25),
+    Position = UDim2.new(0,0,0.64,0),
+    BackgroundTransparency = 1,
+    Text = "0%",
+    TextColor3 = C.Red,
+    Font = Enum.Font.GothamBold,
+    TextSize = 12
+}, Loading)
+
+local steps = {
+    "Initializing interface...",
+    "Loading components...",
+    "Preparing dashboard...",
+    "Finishing..."
+}
+
+for i = 1,100 do
+    local index = math.clamp(math.ceil(i/25),1,4)
+    LoadText.Text = steps[index]
+    Percent.Text = i .. "%"
+    Tween(Bar, {
+        Size = UDim2.new(i/100,0,1,0)
+    }, 0.03)
+    task.wait(0.025)
 end
 
-UpdateScale()
+Tween(Loading, {BackgroundTransparency = 1},0.5)
+Tween(Logo, {TextTransparency = 1},0.4)
+Tween(Version, {TextTransparency = 1},0.4)
+Tween(LoadText, {TextTransparency = 1},0.4)
+Tween(BarBG, {BackgroundTransparency = 1},0.4)
+Tween(Bar, {BackgroundTransparency = 1},0.4)
+Tween(Percent, {TextTransparency = 1},0.4)
 
-workspace.CurrentCamera:GetPropertyChangedSignal(
-    "ViewportSize"
-):Connect(UpdateScale)
+task.wait(0.6)
+Loading:Destroy()
 
--- DRAG
-local dragging = false
-local dragStart
-local startPosition
+-- MAIN INTERFACE
 
-local Header = Create("Frame", {
-    Size = UDim2.new(1, 0, 0, 55),
-    BackgroundColor3 = Theme.Panel,
+local Main = New("Frame", {
+    Size = UDim2.new(0,640,0,410),
+    Position = UDim2.new(0.5,-320,0.5,-205),
+    BackgroundColor3 = C.BG,
     BorderSizePixel = 0
+}, Screen)
+Round(Main,12)
+
+local Border = New("UIStroke", {
+    Color = C.Red,
+    Thickness = 1.5
 }, Main)
 
-Corner(Header, 14)
+local Header = New("Frame", {
+    Size = UDim2.new(1,0,0,52),
+    BackgroundColor3 = C.Panel,
+    BorderSizePixel = 0
+}, Main)
+Round(Header,12)
 
-local DragButton = Create("TextButton", {
-    Size = UDim2.new(1, -110, 1, 0),
+New("TextLabel", {
+    Size = UDim2.new(1,-100,1,0),
+    Position = UDim2.new(0,16,0,0),
     BackgroundTransparency = 1,
-    Text = "",
+    Text = "DARKWEN V4  |  ULTIMATE",
+    TextColor3 = C.Red,
+    Font = Enum.Font.GothamBlack,
+    TextSize = 17,
     TextXAlignment = Enum.TextXAlignment.Left
 }, Header)
 
-DragButton.InputBegan:Connect(function(input)
+local Close = New("TextButton", {
+    Size = UDim2.new(0,35,0,35),
+    Position = UDim2.new(1,-44,0,8),
+    BackgroundColor3 = C.Red,
+    Text = "×",
+    TextColor3 = C.White,
+    Font = Enum.Font.GothamBold,
+    TextSize = 23
+}, Header)
+Round(Close,8)
+
+Close.MouseButton1Click:Connect(function()
+    Screen:Destroy()
+end)
+
+-- DRAG SUPPORT
+
+local dragging = false
+local dragStart
+local startPos
+
+Header.InputBegan:Connect(function(input)
     if input.UserInputType == Enum.UserInputType.MouseButton1
     or input.UserInputType == Enum.UserInputType.Touch then
         dragging = true
         dragStart = input.Position
-        startPosition = Main.Position
+        startPos = Main.Position
     end
 end)
 
@@ -132,10 +219,10 @@ UserInputService.InputChanged:Connect(function(input)
     ) then
         local delta = input.Position - dragStart
         Main.Position = UDim2.new(
-            startPosition.X.Scale,
-            startPosition.X.Offset + delta.X,
-            startPosition.Y.Scale,
-            startPosition.Y.Offset + delta.Y
+            startPos.X.Scale,
+            startPos.X.Offset + delta.X,
+            startPos.Y.Scale,
+            startPos.Y.Offset + delta.Y
         )
     end
 end)
@@ -147,66 +234,33 @@ UserInputService.InputEnded:Connect(function(input)
     end
 end)
 
-Create("TextLabel", {
-    Size = UDim2.new(1, -100, 1, 0),
-    Position = UDim2.new(0, 18, 0, 0),
-    BackgroundTransparency = 1,
-    Text = "⚡ DARKWEN V4",
-    TextColor3 = Theme.Cyan,
-    Font = Enum.Font.GothamBold,
-    TextSize = 19,
-    TextXAlignment = Enum.TextXAlignment.Left
-}, Header)
-
-local Close = Create("TextButton", {
-    Size = UDim2.new(0, 35, 0, 35),
-    Position = UDim2.new(1, -45, 0, 10),
-    BackgroundColor3 = Color3.fromRGB(190, 55, 75),
-    Text = "×",
-    TextColor3 = Theme.White,
-    TextSize = 25,
-    Font = Enum.Font.GothamBold
-}, Header)
-
-Corner(Close, 8)
-
-Close.MouseButton1Click:Connect(function()
-    Screen:Destroy()
-end)
-
 -- SIDEBAR
-local Sidebar = Create("Frame", {
-    Size = UDim2.new(0, 155, 1, -70),
-    Position = UDim2.new(0, 10, 0, 62),
-    BackgroundColor3 = Theme.Panel,
+
+local Sidebar = New("Frame", {
+    Size = UDim2.new(0,145,1,-65),
+    Position = UDim2.new(0,8,0,58),
+    BackgroundColor3 = C.Panel,
     BorderSizePixel = 0
 }, Main)
+Round(Sidebar,9)
 
-Corner(Sidebar, 10)
-
-local SideLayout = Create("UIListLayout", {
-    Padding = UDim.new(0, 6),
-    SortOrder = Enum.SortOrder.LayoutOrder
+New("UIPadding", {
+    PaddingTop = UDim.new(0,10),
+    PaddingLeft = UDim.new(0,7),
+    PaddingRight = UDim.new(0,7)
 }, Sidebar)
 
-local SidePadding = Create("UIPadding", {
-    PaddingTop = UDim.new(0, 12),
-    PaddingLeft = UDim.new(0, 8),
-    PaddingRight = UDim.new(0, 8)
+New("UIListLayout", {
+    Padding = UDim.new(0,6)
 }, Sidebar)
 
--- CONTENT
-local Content = Create("Frame", {
-    Size = UDim2.new(1, -180, 1, -70),
-    Position = UDim2.new(0, 170, 0, 62),
-    BackgroundColor3 = Theme.Panel,
+local Content = New("Frame", {
+    Size = UDim2.new(1,-165,1,-65),
+    Position = UDim2.new(0,155,0,58),
+    BackgroundColor3 = C.Panel,
     BorderSizePixel = 0
 }, Main)
-
-Corner(Content, 10)
-
-local Pages = {}
-local TabButtons = {}
+Round(Content,9)
 
 local Tabs = {
     "Home",
@@ -219,343 +273,266 @@ local Tabs = {
     "Settings"
 }
 
-local function CreatePage(name)
-    local page = Create("ScrollingFrame", {
-        Name = name,
-        Size = UDim2.new(1, -16, 1, -16),
-        Position = UDim2.new(0, 8, 0, 8),
-        BackgroundTransparency = 1,
-        BorderSizePixel = 0,
-        ScrollBarThickness = 3,
-        ScrollBarImageColor3 = Theme.Cyan,
-        CanvasSize = UDim2.new(0, 0, 0, 0),
-        AutomaticCanvasSize = Enum.AutomaticSize.Y,
-        Visible = false
-    }, Content)
+local Pages = {}
+local Buttons = {}
 
-    Create("UIListLayout", {
-        Padding = UDim.new(0, 10),
-        SortOrder = Enum.SortOrder.LayoutOrder
-    }, page)
-
-    Pages[name] = page
-    return page
-end
-
-for _, name in ipairs(Tabs) do
-    local button = Create("TextButton", {
-        Size = UDim2.new(1, 0, 0, 37),
-        BackgroundColor3 = Theme.Button,
+for _,name in ipairs(Tabs) do
+    local btn = New("TextButton", {
+        Size = UDim2.new(1,0,0,35),
+        BackgroundColor3 = C.Card,
         Text = "  " .. name,
-        TextColor3 = Theme.Gray,
-        TextSize = 12,
+        TextColor3 = C.Gray,
         Font = Enum.Font.GothamBold,
+        TextSize = 12,
         TextXAlignment = Enum.TextXAlignment.Left,
         AutoButtonColor = false
     }, Sidebar)
+    Round(btn,7)
 
-    Corner(button, 7)
+    local page = New("ScrollingFrame", {
+        Size = UDim2.new(1,-16,1,-16),
+        Position = UDim2.new(0,8,0,8),
+        BackgroundTransparency = 1,
+        BorderSizePixel = 0,
+        ScrollBarThickness = 3,
+        ScrollBarImageColor3 = C.Red,
+        AutomaticCanvasSize = Enum.AutomaticSize.Y,
+        CanvasSize = UDim2.new(0,0,0,0),
+        Visible = false
+    }, Content)
 
-    local page = CreatePage(name)
-    TabButtons[name] = button
+    New("UIListLayout", {
+        Padding = UDim.new(0,9)
+    }, page)
 
-    button.MouseButton1Click:Connect(function()
-        for tab, p in pairs(Pages) do
+    Pages[name] = page
+    Buttons[name] = btn
+
+    btn.MouseButton1Click:Connect(function()
+        for tab,p in pairs(Pages) do
             p.Visible = false
-            Animate(TabButtons[tab], {
-                BackgroundColor3 = Theme.Button,
-                TextColor3 = Theme.Gray
-            })
+            Buttons[tab].BackgroundColor3 = C.Card
+            Buttons[tab].TextColor3 = C.Gray
         end
 
         page.Visible = true
-
-        Animate(button, {
-            BackgroundColor3 = Theme.Cyan,
-            TextColor3 = Theme.Background
-        })
+        btn.BackgroundColor3 = C.Red
+        btn.TextColor3 = C.White
     end)
 end
 
-local function Label(parent, text)
-    return Create("TextLabel", {
-        Size = UDim2.new(1, -12, 0, 32),
+local function Label(parent,text)
+    return New("TextLabel", {
+        Size = UDim2.new(1,-10,0,35),
         BackgroundTransparency = 1,
         Text = text,
-        TextColor3 = Theme.Cyan,
+        TextColor3 = C.Red,
+        Font = Enum.Font.GothamBlack,
         TextSize = 15,
-        Font = Enum.Font.GothamBold,
         TextXAlignment = Enum.TextXAlignment.Left
-    }, parent)
+    },parent)
 end
 
-local function Info(parent, title, description)
-    local box = Create("Frame", {
-        Size = UDim2.new(1, -8, 0, 72),
-        BackgroundColor3 = Theme.Button,
+local function Info(parent,title,desc)
+    local box = New("Frame", {
+        Size = UDim2.new(1,-8,0,68),
+        BackgroundColor3 = C.Card,
         BorderSizePixel = 0
-    }, parent)
+    },parent)
+    Round(box,8)
 
-    Corner(box, 9)
-
-    Create("TextLabel", {
-        Size = UDim2.new(1, -20, 0, 28),
-        Position = UDim2.new(0, 10, 0, 7),
+    New("TextLabel", {
+        Size = UDim2.new(1,-18,0,25),
+        Position = UDim2.new(0,9,0,5),
         BackgroundTransparency = 1,
         Text = title,
-        TextColor3 = Theme.White,
+        TextColor3 = C.White,
         Font = Enum.Font.GothamBold,
         TextSize = 13,
         TextXAlignment = Enum.TextXAlignment.Left
-    }, box)
+    },box)
 
-    Create("TextLabel", {
-        Size = UDim2.new(1, -20, 0, 25),
-        Position = UDim2.new(0, 10, 0, 35),
+    New("TextLabel", {
+        Size = UDim2.new(1,-18,0,22),
+        Position = UDim2.new(0,9,0,34),
         BackgroundTransparency = 1,
-        Text = description,
-        TextColor3 = Theme.Gray,
+        Text = desc,
+        TextColor3 = C.Gray,
         Font = Enum.Font.Gotham,
         TextSize = 11,
         TextXAlignment = Enum.TextXAlignment.Left
-    }, box)
-
-    return box
+    },box)
 end
 
-local function Toggle(parent, title, callback)
-    local enabled = false
+local function Toggle(parent,title)
+    local state = false
 
-    local button = Create("TextButton", {
-        Size = UDim2.new(1, -8, 0, 43),
-        BackgroundColor3 = Theme.Button,
+    local btn = New("TextButton", {
+        Size = UDim2.new(1,-8,0,42),
+        BackgroundColor3 = C.Card,
         Text = "",
         AutoButtonColor = false
-    }, parent)
+    },parent)
+    Round(btn,8)
 
-    Corner(button, 8)
-
-    Create("TextLabel", {
-        Size = UDim2.new(0.7, 0, 1, 0),
-        Position = UDim2.new(0, 12, 0, 0),
+    New("TextLabel", {
+        Size = UDim2.new(0.7,0,1,0),
+        Position = UDim2.new(0,10,0,0),
         BackgroundTransparency = 1,
         Text = title,
-        TextColor3 = Theme.White,
+        TextColor3 = C.White,
         Font = Enum.Font.GothamMedium,
         TextSize = 12,
         TextXAlignment = Enum.TextXAlignment.Left
-    }, button)
+    },btn)
 
-    local status = Create("TextLabel", {
-        Size = UDim2.new(0, 65, 0, 27),
-        Position = UDim2.new(1, -75, 0.5, -13),
-        BackgroundColor3 = Color3.fromRGB(65, 65, 80),
+    local status = New("TextLabel", {
+        Size = UDim2.new(0,55,0,25),
+        Position = UDim2.new(1,-65,0.5,-12),
+        BackgroundColor3 = C.Panel,
         Text = "OFF",
-        TextColor3 = Theme.White,
+        TextColor3 = C.Gray,
         Font = Enum.Font.GothamBold,
         TextSize = 11
-    }, button)
+    },btn)
+    Round(status,6)
 
-    Corner(status, 6)
-
-    button.MouseButton1Click:Connect(function()
-        enabled = not enabled
-
-        status.Text = enabled and "ON" or "OFF"
-
-        Animate(status, {
-            BackgroundColor3 = enabled
-                and Theme.Green
-                or Color3.fromRGB(65, 65, 80)
+    btn.MouseButton1Click:Connect(function()
+        state = not state
+        status.Text = state and "ON" or "OFF"
+        Tween(status,{
+            BackgroundColor3 = state and C.Red or C.Panel,
+            TextColor3 = C.White
         })
-
-        if callback then
-            callback(enabled)
-        end
     end)
-
-    return button
-end
-
-local function Action(parent, title, callback)
-    local button = Create("TextButton", {
-        Size = UDim2.new(1, -8, 0, 42),
-        BackgroundColor3 = Theme.Button,
-        Text = title,
-        TextColor3 = Theme.Cyan,
-        Font = Enum.Font.GothamBold,
-        TextSize = 12,
-        AutoButtonColor = false
-    }, parent)
-
-    Corner(button, 8)
-    Stroke(button, Theme.Purple)
-
-    button.MouseButton1Click:Connect(function()
-        if callback then callback() end
-    end)
-
-    return button
 end
 
 -- HOME
-local Home = Pages.Home
 
-Label(Home, "DASHBOARD")
-
-Info(Home, "Welcome to DARKWEN V4",
-    "Premium interface loaded successfully")
-
-Info(Home, "Player",
-    Player.Name .. " | " .. Player.DisplayName)
-
-Info(Home, "Version",
-    "DARKWEN V4.0 ULTIMATE")
-
-Info(Home, "Status",
-    "Interface Active")
+Label(Pages.Home,"DASHBOARD")
+Info(Pages.Home,"Welcome","Welcome to DARKWEN V4")
+Info(Pages.Home,"Player",Player.Name)
+Info(Pages.Home,"Version","V4.0 Ultimate Red Edition")
+Info(Pages.Home,"Status","Interface loaded")
 
 -- AUTO FARM
-local Farm = Pages["Auto Farm"]
 
-Label(Farm, "FARM DASHBOARD")
-
-Info(Farm, "Auto Farm",
-    "UI demonstration - no automated game actions")
-
-Toggle(Farm, "Auto Farm UI", function(enabled)
-    print("Auto Farm UI:", enabled)
-end)
-
-Toggle(Farm, "Auto Collect UI", function(enabled)
-    print("Auto Collect UI:", enabled)
-end)
-
-Toggle(Farm, "Auto Quest UI", function(enabled)
-    print("Auto Quest UI:", enabled)
-end)
+Label(Pages["Auto Farm"],"AUTO FARM")
+Info(Pages["Auto Farm"],"Farm Controls","UI demonstration only")
+Toggle(Pages["Auto Farm"],"Auto Farm UI")
+Toggle(Pages["Auto Farm"],"Auto Collect UI")
+Toggle(Pages["Auto Farm"],"Auto Quest UI")
 
 -- COMBAT
-local Combat = Pages.Combat
 
-Label(Combat, "COMBAT SETTINGS")
-
-Info(Combat, "Training",
-    "Practice and training interface")
-
-Toggle(Combat, "Training Mode UI")
-Toggle(Combat, "Combat Effects UI")
+Label(Pages.Combat,"COMBAT")
+Info(Pages.Combat,"Combat Settings","Training interface")
+Toggle(Pages.Combat,"Training Mode")
+Toggle(Pages.Combat,"Visual Effects")
 
 -- TELEPORT
-local Teleport = Pages.Teleport
 
-Label(Teleport, "LOCATION")
-
-Info(Teleport, "Teleport",
-    "Demo controls only; no game teleport")
-
-Action(Teleport, "Refresh Character", function()
-    Player:LoadCharacter()
-end)
+Label(Pages.Teleport,"TELEPORT")
+Info(Pages.Teleport,"Location","Demo controls only")
 
 -- PLAYER
-local PlayerPage = Pages.Player
 
-Label(PlayerPage, "PLAYER INFORMATION")
-
-Info(PlayerPage, "Username", Player.Name)
-Info(PlayerPage, "Display Name", Player.DisplayName)
-
-Action(PlayerPage, "Reset Character", function()
-    Player:LoadCharacter()
-end)
+Label(Pages.Player,"PLAYER")
+Info(Pages.Player,"Username",Player.Name)
+Info(Pages.Player,"Display Name",Player.DisplayName)
 
 -- VISUAL
-local Visual = Pages.Visual
 
-Label(Visual, "VISUAL SETTINGS")
-
-Toggle(Visual, "Neon Effects UI")
-Toggle(Visual, "Interface Animation")
+Label(Pages.Visual,"VISUAL SETTINGS")
+Toggle(Pages.Visual,"Neon Effects")
+Toggle(Pages.Visual,"Animation UI")
 
 -- MUSIC
-local Music = Pages.Music
 
-Label(Music, "MUSIC PLAYER")
+Label(Pages.Music,"MUSIC PLAYER")
+Info(Pages.Music,"Audio","Authorized Roblox audio only")
 
-Info(Music, "Audio",
-    "Enter an authorized Roblox audio asset ID")
-
-local MusicInput = Create("TextBox", {
-    Size = UDim2.new(1, -8, 0, 42),
-    BackgroundColor3 = Theme.Button,
-    Text = "",
+local Input = New("TextBox", {
+    Size = UDim2.new(1,-8,0,40),
+    BackgroundColor3 = C.Card,
     PlaceholderText = "Audio Asset ID",
-    PlaceholderColor3 = Theme.Gray,
-    TextColor3 = Theme.White,
+    Text = "",
+    TextColor3 = C.White,
     Font = Enum.Font.Gotham,
     TextSize = 13,
     ClearTextOnFocus = false
-}, Music)
-
-Corner(MusicInput, 8)
+},Pages.Music)
+Round(Input,8)
 
 local Sound = Instance.new("Sound")
-Sound.Name = "DarkwenMusic"
+Sound.Name = "DarkwenSound"
 Sound.Volume = 0.5
-Sound.Parent = workspace
+Sound.Parent = game:GetService("SoundService")
 
-Action(Music, "PLAY MUSIC", function()
-    local id = tonumber(MusicInput.Text)
+local function MusicButton(title,callback)
+    local btn = New("TextButton", {
+        Size = UDim2.new(1,-8,0,40),
+        BackgroundColor3 = C.Red,
+        Text = title,
+        TextColor3 = C.White,
+        Font = Enum.Font.GothamBold,
+        TextSize = 12
+    },Pages.Music)
+    Round(btn,8)
+    btn.MouseButton1Click:Connect(callback)
+end
 
+MusicButton("PLAY",function()
+    local id = tonumber(Input.Text)
     if id and id > 0 then
         Sound.SoundId = "rbxassetid://" .. id
         Sound:Play()
     end
 end)
 
-Action(Music, "STOP MUSIC", function()
+MusicButton("STOP",function()
     Sound:Stop()
 end)
 
 -- SETTINGS
-local Settings = Pages.Settings
 
-Label(Settings, "CONFIGURATION")
+Label(Pages.Settings,"SETTINGS")
+Toggle(Pages.Settings,"UI Animation")
 
-Toggle(Settings, "Animation UI")
+local Minimize = New("TextButton", {
+    Size = UDim2.new(1,-8,0,40),
+    BackgroundColor3 = C.Red,
+    Text = "MINIMIZE",
+    TextColor3 = C.White,
+    Font = Enum.Font.GothamBold,
+    TextSize = 12
+},Pages.Settings)
+Round(Minimize,8)
 
-Action(Settings, "Minimize Interface", function()
+local Floating = New("TextButton", {
+    Size = UDim2.new(0,55,0,55),
+    Position = UDim2.new(0,15,0.5,0),
+    BackgroundColor3 = C.Red,
+    Text = "DW",
+    TextColor3 = C.White,
+    Font = Enum.Font.GothamBlack,
+    TextSize = 17,
+    Visible = false
+},Screen)
+Round(Floating,14)
+
+Minimize.MouseButton1Click:Connect(function()
     Main.Visible = false
+    Floating.Visible = true
 end)
 
-local Floating = Create("TextButton", {
-    Size = UDim2.new(0, 52, 0, 52),
-    Position = UDim2.new(0, 15, 0.5, 0),
-    BackgroundColor3 = Theme.Purple,
-    Text = "DW",
-    TextColor3 = Theme.White,
-    TextSize = 16,
-    Font = Enum.Font.GothamBold,
-    Visible = false
-}, Screen)
-
-Corner(Floating, 14)
-
-local Minimize = Settings:FindFirstChild("Minimize Interface")
-
--- Floating button
 Floating.MouseButton1Click:Connect(function()
     Main.Visible = true
     Floating.Visible = false
 end)
 
--- Add minimize button behavior
-local MinimizeButton = Settings:FindFirstChildWhichIsA("TextButton")
-
--- Initial page
 Pages.Home.Visible = true
-TabButtons.Home.BackgroundColor3 = Theme.Cyan
-TabButtons.Home.TextColor3 = Theme.Background
+Buttons.Home.BackgroundColor3 = C.Red
+Buttons.Home.TextColor3 = C.White
 
-print("DARKWEN V4 loaded")
+print("DARKWEN V4 RED EDITION LOADED")
